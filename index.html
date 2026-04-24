@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Math Module 15 Review: Fractions</title>
+  <style>
+    :root {
+      --primary: #6a0dad;
+      --primary-dark: #4a0080;
+      --secondary: #f1c40f;
+      --card-bg: #ffffff;
+      --text: #333;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      background: linear-gradient(135deg, #6a0dad 0%, #c0392b 100%);
+      color: var(--text); margin: 0; padding: 0; line-height: 1.6; min-height: 100vh;
+    }
+    .container {
+      max-width: 800px; margin: 2rem auto; background: var(--card-bg);
+      padding: 2.5rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      min-height: 50vh; position: relative; z-index: 10;
+    }
+    h1 { text-align: center; color: var(--primary); letter-spacing: 1px; margin-top: 0; }
+
+    /* FRACTIONS */
+    .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.95em; line-height: 1.1; }
+    .frac-top { display: block; border-bottom: 2px solid currentColor; padding: 0 3px; text-align: center; }
+    .frac-bottom { display: block; padding: 0 3px; text-align: center; }
+    .mixed-num { display: inline-flex; align-items: center; vertical-align: middle; gap: 2px; }
+
+    /* BADGE ROW */
+    .q-badge { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .q-badge-pill { background: var(--primary); color: white; border-radius: 50px; padding: 6px 18px; font-size: 1rem; font-weight: bold; }
+    .score-badge { background: #f1c40f; color: #5a4a00; border-radius: 50px; padding: 6px 18px; font-size: 1rem; font-weight: bold; }
+
+    /* STREAK */
+    .streak-bar { text-align: center; font-size: 1.4rem; min-height: 34px; margin-bottom: 6px; transition: all 0.3s; }
+
+    /* TIMER */
+    .timer-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+    .timer-display { background: #2c3e50; color: #2ecc71; border-radius: 10px; padding: 6px 18px; font-size: 1.2rem; font-family: monospace; font-weight: bold; letter-spacing: 2px; min-width: 80px; text-align: center; }
+    .timer-display.warning { color: #e74c3c; }
+    .timer-toggle { background: none; border: 2px solid #ccc; border-radius: 8px; padding: 5px 14px; cursor: pointer; font-size: 0.9rem; font-family: "Comic Sans MS", cursive; }
+
+    /* PROGRESS */
+    .progress-bar { height: 12px; background: #e9ecef; border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6a0dad, #e74c3c); width: 0%; transition: width 0.4s ease; }
+
+    /* VISUAL */
+    .visual-container { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 20px; padding: 20px; background: #f9f9f9; border-radius: 10px; border: 2px dashed #ccc; flex-wrap: wrap; }
+
+    /* QUESTION */
+    h2 { font-size: 1.4rem; margin-bottom: 1.2rem; color: #2c3e50; line-height: 2.2rem; }
+    .question-header { display: flex; align-items: flex-start; gap: 10px; }
+    .options-grid { display: grid; gap: 12px; }
+
+    button.answer-btn {
+      background: white; color: var(--primary); border: 3px solid #e0e0e0; padding: 14px 16px;
+      border-radius: 15px; font-size: 1.15rem; font-family: "Comic Sans MS", cursive;
+      cursor: pointer; text-align: left; width: 100%; display: flex;
+      justify-content: space-between; align-items: center; transition: all 0.2s;
+      box-shadow: 0 4px 0 #e0e0e0; white-space: normal; word-wrap: break-word; min-height: 58px;
+    }
+    button.answer-btn:hover:not(:disabled) { background: #f3e5ff; border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 0 #b39ddb; }
+    button.answer-btn.selected { background: #e1bee7; border-color: var(--primary-dark); font-weight: bold; box-shadow: 0 4px 0 var(--primary-dark); }
+    button.correct { background-color: #d4edda; border-color: #28a745; color: #155724; box-shadow: 0 4px 0 #28a745; }
+    button.incorrect { background-color: #f8d7da; border-color: #dc3545; color: #721c24; box-shadow: 0 4px 0 #dc3545; }
+
+    .controls { margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; }
+
+    button.action-btn {
+      background: var(--primary); color: white; border: none; padding: 14px 28px;
+      border-radius: 12px; font-size: 1.15rem; cursor: pointer; font-family: "Comic Sans MS", cursive;
+      box-shadow: 0 4px 0 var(--primary-dark); transition: transform 0.1s;
+    }
+    button.action-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--primary-dark); }
+    button.action-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
+    button.action-btn:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    /* START */
+    .name-entry { text-align: center; margin-bottom: 20px; }
+    .name-entry label { font-size: 1.1rem; font-weight: bold; color: #555; display: block; margin-bottom: 8px; }
+    .name-entry input { padding: 10px 16px; border-radius: 10px; border: 2px solid #ccc; font-size: 1.1rem; font-family: "Comic Sans MS", cursive; width: 260px; max-width: 90%; text-align: center; }
+    .name-entry input:focus { outline: none; border-color: var(--primary); }
+    .start-grid { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .start-btn { background: var(--primary); color: white; padding: 20px 40px; border: none; border-radius: 15px; cursor: pointer; font-size: 1.3rem; font-family: "Comic Sans MS", cursive; box-shadow: 0 5px 0 var(--primary-dark); transition: transform 0.1s; }
+    .start-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--primary-dark); }
+    .score-btn { background: var(--secondary); color: #5a4a00; padding: 14px 28px; border: none; border-radius: 15px; cursor: pointer; font-size: 1.15rem; font-family: "Comic Sans MS", cursive; box-shadow: 0 5px 0 #c49f0a; transition: transform 0.1s; margin-top: 10px; }
+    .score-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #c49f0a; }
+
+    /* RESUME */
+    #resume-container { margin-bottom: 20px; text-align: center; }
+    .resume-btn { background: #e67e22; color: white; padding: 14px 28px; border: none; border-radius: 15px; cursor: pointer; font-size: 1.15rem; font-family: "Comic Sans MS", cursive; box-shadow: 0 5px 0 #a85813; transition: transform 0.1s; }
+    .resume-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #a85813; }
+
+    /* FEEDBACK */
+    .feedback-box { margin-top: 18px; padding: 18px; border-radius: 12px; display: none; font-size: 1.05rem; border: 2px solid transparent; }
+
+    /* SPEAK */
+    .speak-btn { background: none; border: 2px solid #ccc; border-radius: 50%; cursor: pointer; font-size: 1.3rem; padding: 7px 11px; min-width: 43px; flex-shrink: 0; }
+    .speak-btn-mini { font-size: 1.1rem; cursor: pointer; padding-left: 10px; z-index: 5; }
+
+    /* END SCREEN */
+    #end-screen { text-align: center; }
+    #final-percent { font-size: 5rem; font-weight: bold; color: var(--primary); display: block; opacity: 0; transform: scale(0.5); transition: opacity 0.6s ease, transform 0.6s ease; margin: 10px 0; }
+    #final-percent.revealed { opacity: 1; transform: scale(1); }
+    .missed-list { text-align: left; background: #fff3cd; border: 2px solid #ffc107; border-radius: 12px; padding: 16px 20px; margin: 16px 0; max-height: 240px; overflow-y: auto; }
+    .missed-list h3 { margin: 0 0 10px; color: #856404; font-size: 1rem; }
+    .missed-item { background: white; border-left: 4px solid #dc3545; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 0.9rem; line-height: 1.6; }
+    .missed-item .mi-label { color: #dc3545; font-weight: bold; font-size: 0.8rem; }
+    .end-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+
+    /* SCOREBOARD */
+    .scoreboard-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+    .scoreboard-table th, .scoreboard-table td { border-bottom: 2px solid #eee; padding: 9px 10px; text-align: center; }
+    .scoreboard-table th { color: var(--primary); }
+    .score-good { color: #27ae60; font-weight: bold; }
+    .score-ok { color: #f39c12; font-weight: bold; }
+    .score-bad { color: #c0392b; font-weight: bold; }
+
+    #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+    .hidden { display: none !important; }
+
+    @media(max-width:600px) {
+      .container { margin: 10px; padding: 1.5rem; }
+      h1 { font-size: 1.35rem; }
+      button.answer-btn { font-size: 1rem; padding: 12px; }
+      #final-percent { font-size: 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+  <h1>🔢 Math Module 15 Review</h1>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div id="resume-container" class="hidden">
+      <p style="margin-bottom:8px;font-weight:bold;color:#555;">Welcome back! You have an unfinished test.</p>
+      <button class="resume-btn" onclick="app.resumeTest()">Resume Test ↩️</button>
+      <hr style="margin:18px 0;opacity:0.3;">
+    </div>
+    <div class="name-entry">
+      <label for="student-name">✏️ Enter your name to begin:</label>
+      <input type="text" id="student-name" placeholder="Your name here..." maxlength="30"/>
+    </div>
+    <p style="text-align:center;font-size:1.15rem;margin-bottom:20px;">Select a test form:</p>
+    <div class="start-grid">
+      <button class="start-btn" onclick="app.startTest('A')">Form A</button>
+      <button class="start-btn" onclick="app.startTest('B')">Form B</button>
+      <button class="start-btn" onclick="app.startTest('C')">Form C</button>
+    </div>
+    <div style="text-align:center;">
+      <button class="score-btn" onclick="app.showScores()">🏆 My Scores</button>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div id="scoreboard-screen" class="hidden">
+    <h2 style="text-align:center;">📊 Score History</h2>
+    <div id="score-list" style="max-height:320px;overflow-y:auto;"></div>
+    <p id="no-scores-msg" style="text-align:center;color:#777;margin-top:20px;">No tests taken yet!</p>
+    <div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="action-btn" onclick="app.closeScores()">← Back to Menu</button>
+      <button class="action-btn" style="background:#27ae60;box-shadow:0 4px 0 #1a7a40;" onclick="app.printResults()">🖨️ Print Results</button>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <a href="#" onclick="app.clearScores()" style="color:#999;font-size:0.9rem;text-decoration:none;">Clear History (Teacher Only)</a>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="streak-bar" id="streak-bar"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-badge">
+      <span class="q-badge-pill" id="progress-text">Question 1 of 19</span>
+      <span class="score-badge" id="score-text">Score: 0</span>
+    </div>
+    <div class="timer-row">
+      <div class="timer-display" id="timer-display">--:--</div>
+      <button class="timer-toggle" id="timer-toggle" onclick="app.toggleTimer()">⏱ Start Timer</button>
+    </div>
+    <div id="visual-container" class="visual-container hidden"></div>
+    <div class="question-header">
+      <h2 id="question-text"></h2>
+      <button class="speak-btn" onclick="app.speakCurrentQuestion()" aria-label="Read Question">🔊</button>
+    </div>
+    <div id="answers" class="options-grid"></div>
+    <div id="feedback" class="feedback-box"></div>
+    <div class="controls">
+      <button id="submit-btn" class="action-btn" onclick="app.submitAnswer()" disabled>Submit ✔</button>
+      <button id="next-btn" class="action-btn hidden" onclick="app.nextQuestion()">Next ➡️</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <h2>🎉 Test Complete!</h2>
+    <p id="final-score-sub" style="font-size:1.1rem;color:#555;margin:0;"></p>
+    <span id="final-percent">0%</span>
+    <p id="final-msg" style="font-size:1.4rem;font-weight:bold;color:#28a745;margin:6px 0 16px;"></p>
+    <div id="missed-section" class="missed-list hidden">
+      <h3>📝 Questions to Review:</h3>
+      <div id="missed-items"></div>
+    </div>
+    <div class="end-btns">
+      <button class="action-btn" onclick="app.tryAgain()">🔄 Try Again</button>
+      <button class="action-btn" onclick="app.showScores()">🏆 View Scores</button>
+      <button class="action-btn" style="background:#6c757d;box-shadow:0 4px 0 #545b62;" onclick="app.restart()">🏠 Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── FORMATTERS ── */
+function formatMathText(text) {
+  if (!text) return text;
+  text = String(text).replace(/(\d+)\s+(\d+)\/(\d+)/g, (m,w,n,d) =>
+    `<span class="mixed-num">${w}<span class="fraction"><span class="frac-top">${n}</span><span class="frac-bottom">${d}</span></span></span>`);
+  text = text.replace(/(\d+)\/(\d+)/g, (m,n,d) =>
+    `<span class="fraction"><span class="frac-top">${n}</span><span class="frac-bottom">${d}</span></span>`);
+  return text;
+}
+function convertToSpokenText(text) {
+  const ords=["","","half","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth","thirteenth","fourteenth","fifteenth","sixteenth"];
+  text=String(text).replace(/(\d+)\s+(\d+)\/(\d+)/g,(m,w,n,d)=>{let dt=ords[+d]||d+"th";if(+n!==1)dt+="s";return `${w} and ${n} ${dt}`;});
+  text=text.replace(/(\d+)\/(\d+)/g,(m,n,d)=>{let dt=ords[+d]||d+"th";if(+n!==1)dt+="s";return `${n} ${dt}`;});
+  return text.replace(/>/g," is greater than ").replace(/</g," is less than ").replace(/=/g," equals ");
+}
+
+/* ── DATA ── */
+const tests = {
+  A: [
+    {q:"A city park has an area of 1 5/8 acres. The city purchases 2 6/8 more acres to expand the park. What is the area of the expanded park?",options:["3 3/8 acres","3 7/8 acres","4 3/8 acres","5 1/8 acres"],answer:"4 3/8 acres",explanation:"Add whole numbers: 1+2=3. Add fractions: 5/8+6/8=11/8=1 3/8. Then 3+1 3/8=4 3/8 acres."},
+    {q:"Arnie has 2 3/5 pounds of dough. He uses 1/5 pound for each roll. How many rolls can Arnie make?",options:["6","8","13","23"],answer:"13",explanation:"2 3/5=13/5. Each roll uses 1/5, so he can make 13 rolls."},
+    {q:"Sophia fills a large container that holds 3 2/4 pints and a smaller container that holds 1 3/4 pints. How much more is in the larger container?",options:["1 3/4 pints","2 1/4 pints","2 3/4 pints","5 1/4 pints"],answer:"1 3/4 pints",explanation:"Subtract: 3 2/4 − 1 3/4. Rename 3 2/4 as 2 6/4. Then 2 6/4 − 1 3/4 = 1 3/4 pints."},
+    {q:"Bly has 4 stacks of blocks. She gives 1 7/10 stacks to her brother. How many stacks does Bly have left?",options:["5 7/10","3 7/10","3 3/10","2 3/10"],answer:"2 3/10",explanation:"Subtract: 4 − 1 7/10. Rename 4 as 3 10/10. Then 3 10/10 − 1 7/10 = 2 3/10."},
+    {q:"Add: 1 3/4 + 2 2/4 = ?",options:["3 1/4","3 5/8","4 1/4","4 3/4"],answer:"4 1/4",explanation:"Whole numbers: 1+2=3. Fractions: 3/4+2/4=5/4=1 1/4. Total: 3+1 1/4=4 1/4."},
+    {q:"Add: 3 7/10 + 2 6/10 = ?",options:["5 3/10","6 3/10","6 7/10","5 13/10"],answer:"6 3/10",explanation:"Whole numbers: 3+2=5. Fractions: 7/10+6/10=13/10=1 3/10. Total: 5+1 3/10=6 3/10."},
+    {q:"What is 3 4/5 renamed as a fraction greater than 1?",options:["7/5","12/5","19/5","34/5"],answer:"19/5",explanation:"Multiply: 3×5=15. Add numerator: 15+4=19. Answer: 19/5."},
+    {q:"Is this equation true or false?   10/3 = 3 2/3",options:["True","False"],answer:"False",explanation:"10÷3=3 remainder 1, so 10/3 = 3 1/3, not 3 2/3. FALSE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   14/4 = 3 2/4",options:["True","False"],answer:"True",explanation:"14÷4=3 remainder 2, so 14/4 = 3 2/4. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   18/8 = 2 2/8",options:["True","False"],answer:"True",explanation:"18÷8=2 remainder 2, so 18/8 = 2 2/8. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Rico puts towels in the washing machine for 1 1/4 hours, then in the dryer for 1 2/4 hours. How many hours total?",options:["2 1/4 hours","2 2/4 hours","2 3/4 hours","3 1/4 hours"],answer:"2 3/4 hours",explanation:"Whole numbers: 1+1=2. Fractions: 1/4+2/4=3/4. Total: 2 3/4 hours."},
+    {q:"A plumber has 7 1/3 feet of pipe. After the job, he has 4 2/3 feet left. How many feet did the plumber use?",options:["2 1/3 feet","2 2/3 feet","3 1/3 feet","3 2/3 feet"],answer:"2 2/3 feet",explanation:"Subtract: 7 1/3 − 4 2/3. Rename 7 1/3 as 6 4/3. Then 6 4/3 − 4 2/3 = 2 2/3 feet."},
+    {q:"Candace writes: 2/2 + 2/2 + 2/2 + 1/2. What is the sum as a fraction greater than 1?",options:["5/2","6/2","7/2","8/2"],answer:"7/2",explanation:"Add numerators: 2+2+2+1=7. Denominator stays 2. Sum is 7/2."},
+    {q:"Ellie has 5/8 pound of peanuts. She adds 1 7/8 pounds of raisins. How many pounds of snack mix does she have?",options:["1 4/8 pounds","2 2/8 pounds","2 4/8 pounds","2 6/8 pounds"],answer:"2 4/8 pounds",explanation:"5/8+1 7/8: fractions 5/8+7/8=12/8=1 4/8. Add the 1: 1+1 4/8=2 4/8 pounds."},
+    {q:"Aaron has 8 hours of screen time. He watched movies for 3 3/4 hours and played video games for 2 2/4 hours. How many hours does he have left?",options:["1 3/4 hours","2 hours","2 1/4 hours","2 3/4 hours"],answer:"1 3/4 hours",explanation:"Time used: 3 3/4+2 2/4=6 1/4. Remaining: 8 − 6 1/4 = 1 3/4 hours."},
+    {q:"Amy collected 5 3/8 lb of newspaper and 1 2/8 lb of plastics. Did Amy collect 6 5/8 pounds in all?",options:["True","False"],answer:"True",explanation:"5 3/8+1 2/8: whole 5+1=6, fractions 3/8+2/8=5/8. Total=6 5/8. TRUE.",hint:"Add the whole numbers, then add the fractions."},
+    {q:"Brian collected 2 6/8 lb of newspaper and 4 3/8 lb of plastics. Did Brian collect 6 3/8 pounds in all?",options:["True","False"],answer:"False",explanation:"2 6/8+4 3/8: whole 2+4=6, fractions 6/8+3/8=9/8=1 1/8. Total=7 1/8, not 6 3/8. FALSE.",hint:"Add the whole numbers, then add the fractions. Watch for improper fractions!"},
+    {q:"Collin collected 3 7/8 lb of newspaper and 3 3/8 lb of plastics. Did Collin collect 7 2/8 pounds in all?",options:["True","False"],answer:"True",explanation:"3 7/8+3 3/8: whole 3+3=6, fractions 7/8+3/8=10/8=1 2/8. Total=7 2/8. TRUE.",hint:"Add the whole numbers, then add the fractions. Watch for improper fractions!"},
+    {q:"Amy collected 5 3/8 lb, Brian collected 2 6/8 lb, and Collin collected 3 7/8 lb of newspaper. What is the total pounds of newspaper?",options:["10 6/8 lbs","11 6/8 lbs","12 lbs","12 2/8 lbs"],answer:"12 lbs",explanation:"Whole numbers: 5+2+3=10. Fractions: 3/8+6/8+7/8=16/8=2. Total: 10+2=12 lbs."}
+  ],
+  B: [
+    {q:"Asad swims 2 3/6 laps and rests. Then he swims 2 5/6 more laps. How many laps does Asad swim in all?",options:["3 2/6","4 8/12","4 6/8","5 2/6"],answer:"5 2/6",explanation:"Whole numbers: 2+2=4. Fractions: 3/6+5/6=8/6=1 2/6. Total: 4+1 2/6=5 2/6 laps."},
+    {q:"Tim has 4 1/3 cups of granola. He puts it into bags that each hold 1/3 cup. How many bags does Tim fill?",options:["4","12","13","41"],answer:"13",explanation:"4 1/3=13/3. Each bag holds 1/3, so he fills 13 bags."},
+    {q:"Mariela's trophy is 4 2/8 inches high. The soccer player figure on top is 3 5/8 inches high. What is the height of the base?",options:["5/8 inch","1 3/8 inches","3 5/8 inches","7 7/8 inches"],answer:"5/8 inch",explanation:"Subtract: 4 2/8 − 3 5/8. Rename 4 2/8 as 3 10/8. Then 3 10/8 − 3 5/8 = 5/8 inch."},
+    {q:"Dean lives 3 miles from school and his friend lives 1 1/4 miles from school. How many miles farther does Dean live?",options:["1 3/4 miles","2 1/4 miles","2 3/4 miles","4 1/4 miles"],answer:"1 3/4 miles",explanation:"Subtract: 3 − 1 1/4. Rename 3 as 2 4/4. Then 2 4/4 − 1 1/4 = 1 3/4 miles."},
+    {q:"Add: 2 5/8 + 1 4/8 = ?",options:["3 1/8","3 9/8","4 1/8","4 5/8"],answer:"4 1/8",explanation:"Whole numbers: 2+1=3. Fractions: 5/8+4/8=9/8=1 1/8. Total: 3+1 1/8=4 1/8."},
+    {q:"Add: 9 7/10 + 3 3/10 = ?",options:["12 4/10","13","13 1/10","13 4/10"],answer:"13",explanation:"Whole numbers: 9+3=12. Fractions: 7/10+3/10=10/10=1. Total: 12+1=13."},
+    {q:"What is 4 5/12 renamed as a fraction greater than 1?",options:["9/12","45/12","53/12","57/12"],answer:"53/12",explanation:"Multiply: 4×12=48. Add numerator: 48+5=53. Answer: 53/12."},
+    {q:"Is this equation true or false?   12/3 = 4 1/3",options:["True","False"],answer:"False",explanation:"12÷3=4 with remainder 0, so 12/3=4 exactly, not 4 1/3. FALSE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   18/5 = 3 3/5",options:["True","False"],answer:"True",explanation:"18÷5=3 remainder 3, so 18/5=3 3/5. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   15/4 = 3 3/4",options:["True","False"],answer:"True",explanation:"15÷4=3 remainder 3, so 15/4=3 3/4. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Trina's first piano song is 2 1/4 minutes and her second song is 1 2/4 minutes. How many minutes are her recital songs in all?",options:["3 1/4 minutes","3 2/4 minutes","3 3/4 minutes","4 1/4 minutes"],answer:"3 3/4 minutes",explanation:"Whole numbers: 2+1=3. Fractions: 1/4+2/4=3/4. Total: 3 3/4 minutes."},
+    {q:"Alaina cuts from a 5 1/4-foot board. She cuts 2 3/4 feet. How many feet of board does she have left?",options:["2 1/4 feet","2 2/4 feet","2 3/4 feet","3 1/4 feet"],answer:"2 2/4 feet",explanation:"Subtract: 5 1/4 − 2 3/4. Rename 5 1/4 as 4 5/4. Then 4 5/4 − 2 3/4 = 2 2/4 feet."},
+    {q:"Jamal writes: 5/5 + 5/5 + 5/5 + 3/5. What is the sum as a fraction greater than 1?",options:["15/5","16/5","18/5","20/5"],answer:"18/5",explanation:"Add numerators: 5+5+5+3=18. Denominator stays 5. Sum is 18/5."},
+    {q:"Trent has 7 1/6 yards of string. He uses 2 5/6 yards. How many yards does he have left?",options:["4 1/6 yards","4 2/6 yards","4 4/6 yards","5 2/6 yards"],answer:"4 2/6 yards",explanation:"Subtract: 7 1/6 − 2 5/6. Rename 7 1/6 as 6 7/6. Then 6 7/6 − 2 5/6 = 4 2/6 yards."},
+    {q:"Selena has 7 hours to make bread. She lets dough rise for 3 2/4 hours, then kneads and lets it rise for 1 3/4 hours. How many hours does she have left?",options:["1 2/4 hours","1 3/4 hours","2 1/4 hours","2 3/4 hours"],answer:"1 3/4 hours",explanation:"Time used: 3 2/4+1 3/4=5 1/4. Remaining: 7 − 5 1/4 = 1 3/4 hours."},
+    {q:"Alexis picked 1 2/4 bags of yellow apples and 2 1/4 bags of red apples. Did Alexis pick 3 3/4 bags in all?",options:["True","False"],answer:"True",explanation:"1 2/4+2 1/4: whole 1+2=3, fractions 2/4+1/4=3/4. Total=3 3/4. TRUE.",hint:"Add the whole numbers, then add the fractions."},
+    {q:"Brooke picked 1 1/4 bags of yellow apples and 3 1/4 bags of red apples. Did Brooke pick 4 1/4 bags in all?",options:["True","False"],answer:"False",explanation:"1 1/4+3 1/4: whole 1+3=4, fractions 1/4+1/4=2/4. Total=4 2/4, not 4 1/4. FALSE.",hint:"Add the whole numbers, then add the fractions."},
+    {q:"Carlos picked 1 3/4 bags of yellow apples and 2 3/4 bags of red apples. Did Carlos pick 4 2/4 bags in all?",options:["True","False"],answer:"True",explanation:"1 3/4+2 3/4: whole 1+2=3, fractions 3/4+3/4=6/4=1 2/4. Total=4 2/4. TRUE.",hint:"Add the whole numbers, then add the fractions. Watch for improper fractions!"},
+    {q:"Alexis picked 3 3/4 bags, Brooke picked 4 2/4 bags, and Carlos picked 4 2/4 bags. How many bags did the three friends pick altogether?",options:["11 3/4 bags","12 1/4 bags","12 3/4 bags","13 bags"],answer:"12 3/4 bags",explanation:"Whole numbers: 3+4+4=11. Fractions: 3/4+2/4+2/4=7/4=1 3/4. Total: 11+1 3/4=12 3/4 bags."}
+  ],
+  C: [
+    {q:"A garden has an area of 2 3/8 acres. The owner purchases 1 7/8 more acres. What is the total area of the garden?",options:["3 2/8 acres","4 2/8 acres","4 6/8 acres","5 2/8 acres"],answer:"4 2/8 acres",explanation:"Whole numbers: 2+1=3. Fractions: 3/8+7/8=10/8=1 2/8. Total: 3+1 2/8=4 2/8 acres."},
+    {q:"Maya has 3 2/4 cups of flour. She uses 1/4 cup for each muffin. How many muffins can Maya make?",options:["7","10","14","34"],answer:"14",explanation:"3 2/4=14/4. Each muffin uses 1/4 cup, so she can make 14 muffins."},
+    {q:"A large fish tank holds 5 1/6 gallons and a small tank holds 2 4/6 gallons. How much more water is in the large tank?",options:["2 3/6 gallons","2 4/6 gallons","3 3/6 gallons","7 5/6 gallons"],answer:"2 3/6 gallons",explanation:"Subtract: 5 1/6 − 2 4/6. Rename 5 1/6 as 4 7/6. Then 4 7/6 − 2 4/6 = 2 3/6 gallons."},
+    {q:"Zoe has 5 sheets of stickers. She gives away 2 3/5 sheets. How many sheets does Zoe have left?",options:["2 2/5","2 3/5","3 2/5","3 3/5"],answer:"2 2/5",explanation:"Subtract: 5 − 2 3/5. Rename 5 as 4 5/5. Then 4 5/5 − 2 3/5 = 2 2/5."},
+    {q:"Add: 3 4/6 + 2 5/6 = ?",options:["5 3/6","6 1/6","6 3/6","6 5/6"],answer:"6 3/6",explanation:"Whole numbers: 3+2=5. Fractions: 4/6+5/6=9/6=1 3/6. Total: 5+1 3/6=6 3/6."},
+    {q:"Add: 4 5/8 + 3 7/8 = ?",options:["7 4/8","8 4/8","8 6/8","9 4/8"],answer:"8 4/8",explanation:"Whole numbers: 4+3=7. Fractions: 5/8+7/8=12/8=1 4/8. Total: 7+1 4/8=8 4/8."},
+    {q:"What is 5 2/3 renamed as a fraction greater than 1?",options:["7/3","10/3","17/3","52/3"],answer:"17/3",explanation:"Multiply: 5×3=15. Add numerator: 15+2=17. Answer: 17/3."},
+    {q:"Is this equation true or false?   21/4 = 5 1/4",options:["True","False"],answer:"True",explanation:"21÷4=5 remainder 1, so 21/4=5 1/4. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   16/3 = 5 2/3",options:["True","False"],answer:"False",explanation:"16÷3=5 remainder 1, so 16/3=5 1/3, not 5 2/3. FALSE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Is this equation true or false?   22/6 = 3 4/6",options:["True","False"],answer:"True",explanation:"22÷6=3 remainder 4, so 22/6=3 4/6. TRUE.",hint:"Divide the top number by the bottom number and check the remainder."},
+    {q:"Lena reads for 2 3/4 hours in the morning and 1 3/4 hours in the afternoon. How many hours does Lena read in all?",options:["3 2/4 hours","4 hours","4 2/4 hours","4 3/4 hours"],answer:"4 2/4 hours",explanation:"Whole numbers: 2+1=3. Fractions: 3/4+3/4=6/4=1 2/4. Total: 3+1 2/4=4 2/4 hours."},
+    {q:"A chef has 8 2/3 cups of broth. She uses 3 2/3 cups for soup. How many cups of broth does she have left?",options:["4 2/3 cups","5 cups","5 1/3 cups","5 2/3 cups"],answer:"5 cups",explanation:"Subtract: 8 2/3 − 3 2/3. Whole: 8−3=5. Fractions: 2/3−2/3=0. Total: 5 cups."},
+    {q:"Jackson writes: 3/3 + 3/3 + 3/3 + 2/3. What is the sum as a fraction greater than 1?",options:["8/3","9/3","11/3","12/3"],answer:"11/3",explanation:"Add numerators: 3+3+3+2=11. Denominator stays 3. Sum is 11/3."},
+    {q:"Owen has 9 3/5 meters of rope. He uses 4 4/5 meters. How many meters does he have left?",options:["4 1/5 meters","4 4/5 meters","5 1/5 meters","5 2/5 meters"],answer:"4 4/5 meters",explanation:"Subtract: 9 3/5 − 4 4/5. Rename 9 3/5 as 8 8/5. Then 8 8/5 − 4 4/5 = 4 4/5 meters."},
+    {q:"Mia is allowed 6 hours of play time. She played outside for 2 1/4 hours and did crafts for 1 3/4 hours. How many hours does she have left?",options:["1 hour","2 hours","2 1/4 hours","2 2/4 hours"],answer:"2 hours",explanation:"Time used: 2 1/4+1 3/4=4. Remaining: 6 − 4 = 2 hours."},
+    {q:"Lily collected 4 2/5 lb of cans and 2 1/5 lb of bottles. Did Lily collect 6 3/5 pounds in all?",options:["True","False"],answer:"True",explanation:"4 2/5+2 1/5: whole 4+2=6, fractions 2/5+1/5=3/5. Total=6 3/5. TRUE.",hint:"Add the whole numbers, then add the fractions."},
+    {q:"Marco collected 3 4/6 lb of cans and 2 5/6 lb of bottles. Did Marco collect 6 3/6 pounds in all?",options:["True","False"],answer:"True",explanation:"3 4/6+2 5/6: whole 3+2=5, fractions 4/6+5/6=9/6=1 3/6. Total=6 3/6. TRUE.",hint:"Add the whole numbers, then add the fractions. Watch for improper fractions!"},
+    {q:"Nora collected 5 1/8 lb of cans and 1 6/8 lb of bottles. Did Nora collect 6 7/8 pounds in all?",options:["True","False"],answer:"True",explanation:"5 1/8+1 6/8: whole 5+1=6, fractions 1/8+6/8=7/8. Total=6 7/8. TRUE.",hint:"Add the whole numbers, then add the fractions."},
+    {q:"Lily collected 6 3/5 lb, Marco collected 6 3/6 lb, and Nora collected 6 7/8 lb of recycling. Which friend collected the most?",options:["Lily — 6 3/5 lb","Marco — 6 3/6 lb","Nora — 6 7/8 lb","They all collected the same"],answer:"Nora — 6 7/8 lb",explanation:"6 3/5=6.6, 6 3/6=6.5, 6 7/8=6.875. Nora collected the most at 6 7/8 lb."}
+  ]
+};
+
+/* ── APP ── */
+const app = {
+  currentTest:[], currentIndex:0, score:0, selectedAnswer:null,
+  currentForm:null, streak:0, missedQuestions:[], timerOn:false,
+  timerSeconds:0, timerInterval:null, studentName:"",
+
+  init(){ this.checkSavedProgress(); },
+
+  checkSavedProgress(){
+    const saved = localStorage.getItem('mathModule15Review');
+    document.getElementById('resume-container').classList.toggle('hidden', !saved);
+  },
+
+  resumeTest(){
+    const saved = localStorage.getItem('mathModule15Review');
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    Object.assign(this,{currentTest:d.currentTest,currentIndex:d.currentIndex,score:d.score,
+      currentForm:d.currentForm,streak:d.streak||0,missedQuestions:d.missedQuestions||[],studentName:d.studentName||""});
+    this._showQuiz(); this.showQuestion(); stopConfetti();
+  },
+
+  startTest(form){
+    if (!tests[form]) return;
+    const name = document.getElementById('student-name').value.trim();
+    this.studentName = name || "Student";
+    localStorage.removeItem('mathModule15Review');
+    this.currentForm=form;
+    this.currentTest=JSON.parse(JSON.stringify(tests[form]));
+    this.currentTest.sort(()=>Math.random()-0.5);
+    this.currentTest.forEach(q=>q.options.sort(()=>Math.random()-0.5));
+    this.currentIndex=0; this.score=0; this.streak=0; this.missedQuestions=[];
+    this.saveProgress(); this._showQuiz(); this.showQuestion(); stopConfetti();
+  },
+
+  _showQuiz(){
+    ['start-screen','end-screen','scoreboard-screen'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    this.resetTimer();
+  },
+
+  saveProgress(){
+    localStorage.setItem('mathModule15Review', JSON.stringify({
+      currentTest:this.currentTest, currentIndex:this.currentIndex, score:this.score,
+      currentForm:this.currentForm, streak:this.streak, missedQuestions:this.missedQuestions,
+      studentName:this.studentName
+    }));
+  },
+
+  showQuestion(){
+    window.speechSynthesis.cancel();
+    this.selectedAnswer = null;
+    const q = this.currentTest[this.currentIndex];
+    const total = this.currentTest.length;
+
+    document.getElementById('progress-text').innerText = `Question ${this.currentIndex+1} of ${total}`;
+    document.getElementById('score-text').innerText = `Score: ${this.score}`;
+    document.getElementById('progress-fill').style.width = `${(this.currentIndex/total)*100}%`;
+
+    let qHTML = formatMathText(q.q);
+    if (q.hint) qHTML += `<div style="font-size:0.85rem;color:#666;background:#f0f0f0;border-radius:8px;padding:6px 10px;margin-top:8px;">💡 Hint: ${q.hint}</div>`;
+    document.getElementById('question-text').innerHTML = qHTML;
+
+    const vc = document.getElementById('visual-container');
+    vc.innerHTML = '';
+    if (q.svg){ vc.classList.remove('hidden'); vc.innerHTML = q.svg; } else vc.classList.add('hidden');
+
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn').classList.remove('hidden');
+    document.getElementById('next-btn').classList.add('hidden');
+
+    const answersDiv = document.getElementById('answers');
+    answersDiv.innerHTML = '';
+    q.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      const ts = document.createElement('span');
+      ts.innerHTML = formatMathText(opt); ts.style.flex='1';
+      const spk = document.createElement('span');
+      spk.className='speak-btn-mini'; spk.innerText='🔊';
+      spk.onclick = e=>{ e.stopPropagation(); app.speakText(opt); };
+      btn.appendChild(ts); btn.appendChild(spk);
+      btn.onclick = e=>{ if(e.target.classList.contains('speak-btn-mini')) return; this.selectAnswer(opt,btn); };
+      answersDiv.appendChild(btn);
+    });
+    this._renderStreak();
+  },
+
+  selectAnswer(answer, btn){
+    this.selectedAnswer = answer;
+    document.querySelectorAll('.answer-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('submit-btn').disabled = false;
+  },
+
+  submitAnswer(){
+    window.speechSynthesis.cancel();
+    const q = this.currentTest[this.currentIndex];
+    const btns = document.querySelectorAll('.answer-btn');
+    const fb = document.getElementById('feedback');
+    btns.forEach(b=>b.disabled=true);
+    document.getElementById('submit-btn').classList.add('hidden');
+    document.getElementById('next-btn').classList.remove('hidden');
+    document.getElementById('next-btn').focus();
+
+    const ok = this.selectedAnswer === q.answer;
+    if (ok){
+      this.score++; this.streak++;
+      fb.style.cssText='background:#d4edda;color:#155724;border-color:#c3e6cb;display:block;margin-top:18px;padding:18px;border-radius:12px;border:2px solid;';
+      fb.innerHTML=`<strong>✅ Correct!</strong><br>${formatMathText(q.explanation)}`;
+      Array.from(btns).find(b=>b.classList.contains('selected')).classList.add('correct');
+    } else {
+      this.streak=0;
+      this.missedQuestions.push({q:q.q, yourAnswer:this.selectedAnswer, correct:q.answer});
+      fb.style.cssText='background:#f8d7da;color:#721c24;border-color:#f5c6cb;display:block;margin-top:18px;padding:18px;border-radius:12px;border:2px solid;';
+      fb.innerHTML=`<strong>❌ Incorrect.</strong><br>Correct Answer: ${formatMathText(q.answer)}<br>${formatMathText(q.explanation)}`;
+      Array.from(btns).find(b=>b.classList.contains('selected')).classList.add('incorrect');
+    }
+    this._renderStreak();
+  },
+
+  nextQuestion(){
+    window.speechSynthesis.cancel();
+    this.currentIndex++;
+    if (this.currentIndex < this.currentTest.length){ this.saveProgress(); this.showQuestion(); }
+    else this.endTest();
+  },
+
+  endTest(){
+    this.stopTimerEngine();
+    localStorage.removeItem('mathModule15Review');
+    this.checkSavedProgress();
+    this.saveScoreToHistory();
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+
+    const pct = Math.round((this.score/this.currentTest.length)*100);
+    document.getElementById('final-score-sub').innerText = `${this.studentName} — Form ${this.currentForm} — ${this.score} out of ${this.currentTest.length}`;
+
+    const fp = document.getElementById('final-percent');
+    fp.innerText = `${pct}%`;
+    fp.classList.remove('revealed');
+    setTimeout(()=>fp.classList.add('revealed'), 60);
+
+    const msgs = [[100,"🌟 Perfect Score! Amazing job!"],[80,"👍 Great work! You are ready."],[60,"👌 Good effort. Keep practicing!"],[0,"💡 Don't give up! Review and try again."]];
+    document.getElementById('final-msg').innerText = msgs.find(([k])=>pct>=k)[1];
+
+    const ms = document.getElementById('missed-section');
+    const mi = document.getElementById('missed-items');
+    if (this.missedQuestions.length){
+      ms.classList.remove('hidden');
+      mi.innerHTML = this.missedQuestions.map(m=>`
+        <div class="missed-item">
+          <div class="mi-label">❌ Missed</div>
+          <div style="margin:3px 0;">${formatMathText(m.q)}</div>
+          <div>Your answer: <span style="color:#dc3545;">${formatMathText(m.yourAnswer)}</span> &nbsp; ✅ Correct: <strong style="color:#155724;">${formatMathText(m.correct)}</strong></div>
+        </div>`).join('');
+    } else { ms.classList.add('hidden'); }
+
+    if (pct>=70) startConfetti();
+  },
+
+  tryAgain(){ stopConfetti(); document.getElementById('end-screen').classList.add('hidden'); this.startTest(this.currentForm); },
+
+  restart(){
+    stopConfetti(); this.stopTimerEngine();
+    ['end-screen','scoreboard-screen','quiz-screen'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById('start-screen').classList.remove('hidden');
+    this.checkSavedProgress();
+  },
+
+  speakCurrentQuestion(){ this.speakText(this.currentTest[this.currentIndex].q); },
+  speakText(text){ window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(convertToSpokenText(text))); },
+
+  _renderStreak(){
+    const bar = document.getElementById('streak-bar');
+    if (this.streak>=3){
+      const flames = '🔥'.repeat(Math.min(this.streak,8));
+      bar.innerHTML = `<span style="font-size:0.95rem;color:#e67e22;">${flames} ${this.streak} in a row! Keep it up!</span>`;
+    } else { bar.innerHTML=''; }
+  },
+
+  toggleTimer(){
+    if (this.timerOn){
+      this.stopTimerEngine(); this.timerOn=false;
+      document.getElementById('timer-toggle').innerText='⏱ Start Timer';
+      document.getElementById('timer-display').innerText='--:--';
+    } else {
+      this.timerOn=true; this.timerSeconds=0;
+      document.getElementById('timer-toggle').innerText='⏹ Stop Timer';
+      this.timerInterval = setInterval(()=>{
+        this.timerSeconds++;
+        const m=String(Math.floor(this.timerSeconds/60)).padStart(2,'0');
+        const s=String(this.timerSeconds%60).padStart(2,'0');
+        const d=document.getElementById('timer-display');
+        d.innerText=`${m}:${s}`; d.classList.toggle('warning',this.timerSeconds>300);
+      },1000);
+    }
+  },
+  stopTimerEngine(){ if(this.timerInterval){clearInterval(this.timerInterval);this.timerInterval=null;} },
+  resetTimer(){
+    this.stopTimerEngine(); this.timerOn=false; this.timerSeconds=0;
+    const td=document.getElementById('timer-display'), tt=document.getElementById('timer-toggle');
+    if(td) td.innerText='--:--'; if(tt) tt.innerText='⏱ Start Timer';
+  },
+
+  saveScoreToHistory(){
+    const h=JSON.parse(localStorage.getItem('mathModule15Scores')||'[]');
+    const date=new Date().toLocaleDateString()+' '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    h.unshift({name:this.studentName,form:this.currentForm,score:this.score,total:this.currentTest.length,percent:Math.round((this.score/this.currentTest.length)*100),date});
+    localStorage.setItem('mathModule15Scores',JSON.stringify(h));
+  },
+
+  showScores(){
+    ['start-screen','end-screen','quiz-screen'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById('scoreboard-screen').classList.remove('hidden');
+    const h=JSON.parse(localStorage.getItem('mathModule15Scores')||'[]');
+    const ld=document.getElementById('score-list'), nm=document.getElementById('no-scores-msg');
+    if(!h.length){ld.innerHTML='';nm.style.display='block';return;}
+    nm.style.display='none';
+    let html=`<table class="scoreboard-table"><tr><th>Name</th><th>Form</th><th>Score</th><th>%</th><th>Date</th></tr>`;
+    h.forEach(r=>{
+      const cc=r.percent>=80?'score-good':r.percent>=60?'score-ok':'score-bad';
+      html+=`<tr><td>${r.name||'—'}</td><td>Form ${r.form}</td><td>${r.score}/${r.total}</td><td class="${cc}">${r.percent}%</td><td style="font-size:0.82rem;color:#666;">${r.date}</td></tr>`;
+    });
+    ld.innerHTML=html+'</table>';
+  },
+
+  closeScores(){ document.getElementById('scoreboard-screen').classList.add('hidden'); document.getElementById('start-screen').classList.remove('hidden'); },
+
+  clearScores(){
+    const pin=prompt('Enter Teacher PIN to clear history:');
+    if(pin==='9377'){ if(confirm('Delete all score history? This cannot be undone.')){ localStorage.removeItem('mathModule15Scores'); this.showScores(); } }
+    else if(pin!==null) alert('Incorrect PIN.');
+  },
+
+  printResults(){
+    const h=JSON.parse(localStorage.getItem('mathModule15Scores')||'[]');
+    if(!h.length){alert('No scores to print yet!');return;}
+    let html=`<html><head><title>Module 15 Scores</title><style>body{font-family:Arial,sans-serif;padding:20px;}h2{color:#6a0dad;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:8px 12px;text-align:center;}th{background:#6a0dad;color:white;}.good{color:green;font-weight:bold;}.ok{color:orange;font-weight:bold;}.bad{color:red;font-weight:bold;}</style></head><body><h2>📊 Math Module 15 — Score Report</h2><p>Printed: ${new Date().toLocaleString()}</p><table><tr><th>Name</th><th>Form</th><th>Score</th><th>%</th><th>Date</th></tr>`;
+    h.forEach(r=>{const cc=r.percent>=80?'good':r.percent>=60?'ok':'bad';html+=`<tr><td>${r.name||'—'}</td><td>Form ${r.form}</td><td>${r.score}/${r.total}</td><td class="${cc}">${r.percent}%</td><td>${r.date}</td></tr>`;});
+    html+='</table></body></html>';
+    const w=window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
+  }
+};
+
+app.init();
+
+/* ── CONFETTI ── */
+const canvas=document.getElementById('confetti-canvas');
+const ctx=canvas.getContext('2d');
+let particles=[],animationId=null;
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+function startConfetti(){
+  particles=[];
+  const colors=['#6a0dad','#c0392b','#2ecc71','#f1c40f','#3498db','#e74c3c'];
+  for(let i=0;i<160;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,c:colors[~~(Math.random()*colors.length)],s:Math.random()*5+3,d:Math.random()*5+2,r:Math.random()*Math.PI*2});
+  animate();
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r+=0.05);
+    ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);
+    ctx.restore(); p.y+=p.d; p.x+=Math.sin(p.r)*1.5;
+    if(p.y>canvas.height){p.y=-10;p.x=Math.random()*canvas.width;}
+  });
+  animationId=requestAnimationFrame(animate);
+}
+function stopConfetti(){
+  if(animationId) cancelAnimationFrame(animationId);
+  ctx.clearRect(0,0,canvas.width,canvas.height); animationId=null;
+}
+</script>
+</body>
+</html>
